@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AudioClin — Sistema de Audiometría Digital</title>
+<style>
+  /* ─── Variables & Reset ─────────────────────────────────────────────── */
+  :root {
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --surface2:  #1c2230;
+    --border:    #2a3444;
+    --border2:   #3a4a5e;
+    --txt:       #e6edf3;
+    --txt2:      #8b949e;
+    --txt3:      #5a6679;
+    --accent:    #58a6ff;
+    --accent2:   #1f6feb;
+    --red:       #f44747;
+    --blue:      #4fc3f7;
+    --green:     #56d364;
+    --yellow:    #e3b341;
+    --orange:    #ff8c42;
+    --grid-line: #1f2d3d;
+    --radius:    6px;
+    --shadow:    0 4px 24px rgba(0,0,0,0.5);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; }
+  body {
+    font-family: 'Courier New', 'Lucida Console', monospace;
+    background: var(--bg);
+    color: var(--txt);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* ─── Layout ─────────────────────────────────────────────────────────── */
+  #app { display: flex; flex-direction: column; min-height: 100vh; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .logo-mark {
+    width: 36px; height: 36px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; color: var(--accent);
+    position: relative; overflow: hidden;
+  }
+  .logo-mark::after {
+    content: '';
+    position: absolute; top: 50%; left: 0; right: 0;
+    height: 1px; background: var(--accent); opacity: .5;
+  }
+  h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: .08em; color: var(--txt); }
+  h1 span { color: var(--accent); }
+  .header-meta { font-size: .7rem; color: var(--txt3); letter-spacing: .05em; }
+  .disclaimer-pill {
+    font-size: .65rem; padding: 3px 8px;
+    background: rgba(227,179,65,.12); border: 1px solid rgba(227,179,65,.3);
+    border-radius: 20px; color: var(--yellow); letter-spacing: .04em;
+  }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 0;
+  }
+
+  /* ─── Sidebar ─────────────────────────────────────────────────────────── */
+  .sidebar {
+    grid-row: 1 / 4;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+  }
+  .panel { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .panel-title {
+    font-size: .65rem; font-weight: 700; letter-spacing: .12em;
+    color: var(--txt3); text-transform: uppercase; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .panel-title::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--accent); border-radius: 1px;
+  }
+  label { display: block; font-size: .75rem; color: var(--txt2); margin-bottom: 3px; }
+  input[type="text"], input[type="number"], input[type="date"], select {
+    width: 100%; padding: 6px 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--txt); font-family: inherit; font-size: .8rem;
+    outline: none; transition: border-color .2s;
+  }
+  input:focus, select:focus { border-color: var(--accent2); }
+  .form-row { margin-bottom: 8px; }
+  .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* ─── Test Controls ───────────────────────────────────────────────────── */
+  .test-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    margin-bottom: 10px;
+  }
+  .ctrl-label { font-size: .7rem; color: var(--txt2); margin-bottom: 4px; display: block; }
+  .ctrl-val {
+    font-size: 1.1rem; font-weight: 700; color: var(--accent);
+    font-family: 'Courier New', monospace;
+  }
+  .ctrl-unit { font-size: .65rem; color: var(--txt3); }
+  .ctrl-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 6px 10px; text-align: center;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none; width: 100%; height: 4px;
+    background: var(--border2); border-radius: 2px; outline: none;
+    cursor: pointer; margin: 4px 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px;
+    background: var(--accent); border-radius: 50%; cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px; height: 14px;
+    background: var(--accent); border-radius: 50%; border: none;
+  }
+
+  .ear-toggle { display: flex; gap: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+  .ear-btn {
+    flex: 1; padding: 6px; border: none; background: var(--surface2);
+    color: var(--txt2); font-family: inherit; font-size: .78rem;
+    cursor: pointer; transition: all .2s; font-weight: 600;
+  }
+  .ear-btn.active-od { background: rgba(244,71,71,.2); color: var(--red); border-right: 1px solid var(--border); }
+  .ear-btn.active-oi { background: rgba(79,195,247,.2); color: var(--blue); }
+  .ear-btn:hover:not(.active-od):not(.active-oi) { background: var(--border); color: var(--txt); }
+
+  /* ─── Buttons ─────────────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border: none; border-radius: var(--radius);
+    font-family: inherit; font-size: .78rem; font-weight: 700;
+    cursor: pointer; transition: all .15s; letter-spacing: .04em;
+  }
+  .btn-primary { background: var(--accent2); color: #fff; }
+  .btn-primary:hover { background: var(--accent); }
+  .btn-danger { background: rgba(244,71,71,.15); color: var(--red); border: 1px solid rgba(244,71,71,.3); }
+  .btn-danger:hover { background: rgba(244,71,71,.25); }
+  .btn-success { background: rgba(86,211,100,.15); color: var(--green); border: 1px solid rgba(86,211,100,.3); }
+  .btn-success:hover { background: rgba(86,211,100,.25); }
+  .btn-ghost { background: var(--surface2); color: var(--txt2); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent2); color: var(--accent); }
+  .btn-full { width: 100%; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ─── Big Response Button ─────────────────────────────────────────────── */
+  #btnResponse {
+    width: 100%; height: 64px; font-size: 1.1rem; font-weight: 900;
+    border: none; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(135deg, #1a3a1a, #0f2a0f);
+    color: #2a6a2a; border: 2px solid #2a5a2a;
+    letter-spacing: .12em; text-transform: uppercase;
+    transition: all .1s; position: relative; overflow: hidden;
+    font-family: inherit;
+  }
+  #btnResponse.active {
+    background: linear-gradient(135deg, #0a5a0a, #0d7a0d);
+    color: #00ff44; border-color: #00cc33;
+    box-shadow: 0 0 20px rgba(0,204,51,.4), 0 0 40px rgba(0,204,51,.15);
+    transform: scale(.97);
+  }
+  #btnResponse.disabled-state { pointer-events: none; opacity: .35; }
+
+  /* ─── Status Indicator ───────────────────────────────────────────────── */
+  .status-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: var(--radius);
+    background: var(--surface2); border: 1px solid var(--border);
+    margin-bottom: 8px; font-size: .75rem;
+  }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--txt3); flex-shrink: 0;
+    transition: all .3s;
+  }
+  .status-dot.idle { background: var(--txt3); }
+  .status-dot.playing { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 1s infinite; }
+  .status-dot.waiting { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+  .status-dot.error { background: var(--red); }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+
+  /* ─── Frequency Grid ─────────────────────────────────────────────────── */
+  .freq-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 10px;
+  }
+  .freq-btn {
+    padding: 5px 2px; border: 1px solid var(--border);
+    border-radius: 4px; background: var(--surface2);
+    color: var(--txt2); font-family: inherit; font-size: .65rem;
+    cursor: pointer; text-align: center; transition: all .15s; font-weight: 600;
+  }
+  .freq-btn:hover { border-color: var(--accent2); color: var(--accent); }
+  .freq-btn.active { background: var(--accent2); color: #fff; border-color: var(--accent); }
+  .freq-btn.done-od { border-color: rgba(244,71,71,.6); }
+  .freq-btn.done-oi { border-color: rgba(79,195,247,.6); }
+  .freq-btn.done-both { border-color: var(--green); }
+
+  /* ─── Main Content Area ───────────────────────────────────────────────── */
+  .content-area {
+    grid-column: 2;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ─── Audiogram ───────────────────────────────────────────────────────── */
+  .audiogram-container {
+    flex: 1; padding: 16px;
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  .audiogram-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+  }
+  .audiogram-title { font-size: .65rem; font-weight: 700; letter-spacing: .12em; color: var(--txt3); text-transform: uppercase; }
+  .legend { display: flex; gap: 14px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: .72rem; color: var(--txt2); }
+  .legend-sym { font-weight: 900; font-size: .9rem; }
+
+  #audiogramCanvas {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: block;
+    width: 100%; flex: 1;
+    min-height: 320px;
+    cursor: default;
+  }
+
+  /* ─── Results Panel ───────────────────────────────────────────────────── */
+  .results-panel {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .result-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px 14px;
+  }
+  .result-card-title { font-size: .62rem; letter-spacing: .1em; color: var(--txt3); text-transform: uppercase; margin-bottom: 6px; }
+  .result-val { font-size: 1.25rem; font-weight: 900; font-family: 'Courier New', monospace; color: var(--accent); }
+  .result-sub { font-size: .72rem; color: var(--txt2); margin-top: 2px; }
+  .classification-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: .68rem; font-weight: 700; letter-spacing: .06em;
+  }
+  .cls-normal    { background: rgba(86,211,100,.15); color: var(--green); border: 1px solid rgba(86,211,100,.3); }
+  .cls-leve      { background: rgba(88,166,255,.15); color: var(--accent); border: 1px solid rgba(88,166,255,.3); }
+  .cls-moderada  { background: rgba(227,179,65,.15); color: var(--yellow); border: 1px solid rgba(227,179,65,.3); }
+  .cls-severa    { background: rgba(255,140,66,.15); color: var(--orange); border: 1px solid rgba(255,140,66,.3); }
+  .cls-profunda  { background: rgba(244,71,71,.15); color: var(--red); border: 1px solid rgba(244,71,71,.3); }
+
+  /* ─── Threshold Table ────────────────────────────────────────────────── */
+  .threshold-table {
+    width: 100%; border-collapse: collapse; font-size: .73rem; margin-top: 6px;
+  }
+  .threshold-table th, .threshold-table td {
+    padding: 3px 5px; text-align: center; border: 1px solid var(--border);
+  }
+  .threshold-table th { color: var(--txt3); font-weight: 600; background: var(--surface); font-size: .65rem; }
+  .threshold-table td { font-family: 'Courier New', monospace; }
+  .td-od { color: var(--red); font-weight: 700; }
+  .td-oi { color: var(--blue); font-weight: 700; }
+  .td-empty { color: var(--txt3); }
+
+  /* ─── Scrollbar ───────────────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ─── Modal ───────────────────────────────────────────────────────────── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.75); z-index: 1000;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 24px; width: 90%; max-width: 520px;
+    max-height: 80vh; overflow-y: auto; box-shadow: var(--shadow);
+  }
+  .modal h2 { font-size: 1rem; margin-bottom: 16px; color: var(--txt); }
+  .modal textarea {
+    width: 100%; height: 200px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    color: var(--txt); font-family: 'Courier New', monospace; font-size: .72rem;
+    padding: 8px; outline: none; resize: vertical; margin-bottom: 12px;
+  }
+
+  /* ─── Patient List ────────────────────────────────────────────────────── */
+  .patient-list { max-height: 200px; overflow-y: auto; }
+  .patient-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 10px; border-radius: var(--radius);
+    cursor: pointer; font-size: .76rem; color: var(--txt2);
+    transition: background .15s; margin-bottom: 3px;
+    border: 1px solid var(--border);
+  }
+  .patient-item:hover { background: var(--surface2); color: var(--txt); }
+  .patient-item-meta { font-size: .65rem; color: var(--txt3); }
+  .del-btn {
+    background: none; border: none; color: var(--txt3);
+    cursor: pointer; font-size: .9rem; padding: 0 4px;
+    transition: color .15s; line-height: 1;
+  }
+  .del-btn:hover { color: var(--red); }
+
+  /* ─── HW mode indicator ───────────────────────────────────────────────── */
+  .mode-indicator {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .mode-tag {
+    font-size: .62rem; padding: 2px 7px; border-radius: 20px; font-weight: 700;
+    letter-spacing: .05em; cursor: pointer; transition: all .2s;
+  }
+  .mode-manual { background: rgba(88,166,255,.15); color: var(--accent); border: 1px solid rgba(88,166,255,.3); }
+  .mode-auto   { background: rgba(86,211,100,.15); color: var(--green); border: 1px solid rgba(86,211,100,.3); }
+
+  /* ─── Waveform mini indicator ─────────────────────────────────────────── */
+  #waveCanvas {
+    display: block; width: 100%; height: 36px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 6px;
+  }
+
+  /* ─── Stim flash ──────────────────────────────────────────────────────── */
+  @keyframes stimFlash {
+    0%   { opacity: 1; transform: scale(1.02); }
+    100% { opacity: .6; transform: scale(1); }
+  }
+  .stim-active { animation: stimFlash .5s ease-in-out infinite alternate; }
+
+  /* ─── Responsive ──────────────────────────────────────────────────────── */
+  @media (max-width: 820px) {
+    main { grid-template-columns: 1fr; }
+    .sidebar { grid-row: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .content-area { grid-column: 1; }
+  }
+
+  /* ─── Masking section ─────────────────────────────────────────────────── */
+  .mask-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .toggle-switch {
+    position: relative; width: 32px; height: 18px;
+    flex-shrink: 0;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: 18px; transition: .2s;
+  }
+  .toggle-slider::before {
+    content: ''; position: absolute;
+    height: 12px; width: 12px; left: 2px; top: 2px;
+    background: var(--txt3); border-radius: 50%; transition: .2s;
+  }
+  .toggle-switch input:checked + .toggle-slider { background: rgba(88,166,255,.2); border-color: var(--accent2); }
+  .toggle-switch input:checked + .toggle-slider::before { transform: translateX(14px); background: var(--accent); }
+  .toggle-label { font-size: .73rem; color: var(--txt2); }
+
+  /* ─── Print Styles ────────────────────────────────────────────────────── */
+  @media print {
+    header, .sidebar, .btn-row, #btnResponse, .modal-overlay { display: none !important; }
+    main { grid-template-columns: 1fr; }
+    .content-area { grid-column: 1; }
+    body { background: #fff; color: #000; }
+    #audiogramCanvas { border: 1px solid #ccc; }
+    .results-panel { background: #fff; border-top: 1px solid #ccc; }
+    .result-card { border: 1px solid #ccc; background: #f8f8f8; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+<!-- ═══════════════════ HEADER ════════════════════ -->
+<header>
+  <div class="header-brand">
+    <div class="logo-mark">AC</div>
+    <div>
+      <h1>Audio<span>Clin</span></h1>
+      <div class="header-meta">SISTEMA DE AUDIOMETRÍA DIGITAL v2.0</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <span class="disclaimer-pill">⚠ NO ES DISPOSITIVO MÉDICO CERTIFICADO</span>
+    <button class="btn btn-ghost" onclick="App.openPatients()">📋 Pacientes</button>
+    <button class="btn btn-ghost" onclick="App.exportJSON()">⬇ JSON</button>
+    <button class="btn btn-ghost" onclick="App.exportCSV()">⬇ CSV</button>
+    <button class="btn btn-ghost" onclick="window.print()">🖨 Imprimir</button>
+  </div>
+</header>
+
+<main>
+<!-- ═══════════════════ SIDEBAR ════════════════════ -->
+<aside class="sidebar">
+
+  <!-- Datos del paciente -->
+  <div class="panel">
+    <div class="panel-title">Datos del Paciente</div>
+    <div class="form-row"><label>Nombre completo</label>
+      <input type="text" id="patName" placeholder="Apellidos, Nombre">
+    </div>
+    <div class="form-2col">
+      <div class="form-row"><label>Fecha nac.</label>
+        <input type="date" id="patDob">
+      </div>
+      <div class="form-row"><label>Sexo</label>
+        <select id="patSex">
+          <option value="">—</option>
+          <option>M</option><option>F</option><option>Otro</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row"><label>Nº Historia</label>
+      <input type="text" id="patId" placeholder="HC-0000">
+    </div>
+    <div class="form-row"><label>Explorador</label>
+      <input type="text" id="patExam" placeholder="Audiólogo">
+    </div>
+    <div class="form-row"><label>Observaciones</label>
+      <input type="text" id="patNotes" placeholder="...">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="App.newSession()">+ Nueva sesión</button>
+      <button class="btn btn-ghost" onclick="App.savePatient()">💾 Guardar</button>
+    </div>
+  </div>
+
+  <!-- Selección de frecuencia -->
+  <div class="panel">
+    <div class="panel-title">Frecuencia de Prueba</div>
+    <div class="freq-grid" id="freqGrid"></div>
+    <div class="panel-title" style="margin-top:8px;">Canal</div>
+    <div class="ear-toggle">
+      <button class="ear-btn active-od" id="btnOD" onclick="App.setEar('OD')">OD ●</button>
+      <button class="ear-btn" id="btnOI" onclick="App.setEar('OI')">OI ×</button>
+    </div>
+  </div>
+
+  <!-- Control de intensidad -->
+  <div class="panel">
+    <div class="panel-title">Intensidad (dB HL)</div>
+    <div class="test-grid">
+      <div class="ctrl-box">
+        <span class="ctrl-label">Nivel actual</span>
+        <span class="ctrl-val" id="dbDisplay">40</span>
+        <span class="ctrl-unit"> dB HL</span>
+      </div>
+      <div class="ctrl-box">
+        <span class="ctrl-label">Frecuencia</span>
+        <span class="ctrl-val" id="freqDisplay">1000</span>
+        <span class="ctrl-unit"> Hz</span>
+      </div>
+    </div>
+    <input type="range" id="dbSlider" min="-10" max="120" step="5" value="40"
+           oninput="App.setDB(+this.value)">
+    <div style="display:flex;justify-content:space-between;font-size:.62rem;color:var(--txt3);margin-bottom:8px;">
+      <span>-10 dB</span><span>120 dB</span>
+    </div>
+    <div class="form-row">
+      <label>Duración estímulo (ms)</label>
+      <input type="number" id="stimDuration" value="1000" min="100" max="3000" step="100">
+    </div>
+    <!-- Masking -->
+    <div class="mask-row">
+      <label class="toggle-switch">
+        <input type="checkbox" id="maskingOn">
+        <span class="toggle-slider"></span>
+      </label>
+      <span class="toggle-label">Enmascaramiento contralateral</span>
+    </div>
+    <div id="maskPanel" style="display:none;margin-top:6px;">
+      <label>Nivel de ruido (dB HL)</label>
+      <input type="range" id="maskLevel" min="0" max="80" step="5" value="30">
+      <div style="text-align:center;font-size:.72rem;color:var(--txt2);">
+        Ruido: <span id="maskLevelDisplay">30</span> dB HL
+      </div>
+    </div>
+  </div>
+
+  <!-- Modo automático -->
+  <div class="panel">
+    <div class="panel-title" style="justify-content:space-between;">
+      Modo de Prueba
+      <div class="mode-indicator">
+        <span class="mode-tag mode-manual" id="modeTag" onclick="App.toggleMode()">MANUAL</span>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div class="status-dot idle" id="statusDot"></div>
+      <span id="statusText" style="font-size:.73rem;color:var(--txt2);">Listo para prueba</span>
+    </div>
+    <canvas id="waveCanvas" width="220" height="36"></canvas>
+    <div class="btn-row" style="margin-bottom:8px;">
+      <button class="btn btn-primary" id="btnPlay" onclick="App.playStim()">▶ Emitir tono</button>
+      <button class="btn btn-danger"  id="btnStop" onclick="App.stopStim()" disabled>■ Detener</button>
+    </div>
+    <button id="btnResponse" class="disabled-state" onmousedown="App.patientResponded()" ontouchstart="App.patientResponded()">
+      RESPUESTA PACIENTE
+    </button>
+  </div>
+
+  <!-- Controles umbral -->
+  <div class="panel">
+    <div class="panel-title">Registro de Umbral</div>
+    <div class="btn-row" style="flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+      <button class="btn btn-ghost" onclick="App.stepDB(5)" style="flex:1;">+5 dB</button>
+      <button class="btn btn-ghost" onclick="App.stepDB(-10)" style="flex:1;">-10 dB</button>
+    </div>
+    <div class="btn-row" style="margin-bottom:8px;">
+      <button class="btn btn-success btn-full" onclick="App.recordThreshold()">✔ Registrar umbral</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost btn-full" onclick="App.clearFreq()">✖ Borrar frecuencia</button>
+    </div>
+  </div>
+
+  <!-- Weber -->
+  <div class="panel">
+    <div class="panel-title">Test de Weber (Simulado)</div>
+    <button class="btn btn-ghost btn-full" onclick="App.weberTest()" id="btnWeber">▶ Iniciar Weber 1kHz</button>
+    <div id="weberResult" style="margin-top:8px;font-size:.73rem;color:var(--txt2);display:none;"></div>
+  </div>
+
+</aside>
+
+<!-- ═══════════════════ CONTENT ════════════════════ -->
+<div class="content-area">
+  <!-- Audiogram -->
+  <div class="audiogram-container">
+    <div class="audiogram-header">
+      <span class="audiogram-title">Audiograma Tonal Liminar — ISO 8253-1</span>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-sym" style="color:var(--red);">O</span> OD</span>
+        <span class="legend-item"><span class="legend-sym" style="color:var(--blue);">×</span> OI</span>
+        <span class="legend-item"><span style="font-size:.75rem;color:var(--txt3);">Fecha: <span id="dateDisplay"></span></span></span>
+      </div>
+    </div>
+    <canvas id="audiogramCanvas"></canvas>
+  </div>
+
+  <!-- Results -->
+  <div class="results-panel" id="resultsPanel">
+    <div class="result-card">
+      <div class="result-card-title">PTA — OD (500,1k,2k Hz)</div>
+      <div class="result-val" id="ptaOD">—</div>
+      <div class="result-sub">dB HL medio</div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-title">PTA — OI (500,1k,2k Hz)</div>
+      <div class="result-val" id="ptaOI">—</div>
+      <div class="result-sub">dB HL medio</div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-title">Clasificación OD</div>
+      <div id="classOD"><span class="result-val" style="font-size:.9rem;color:var(--txt3);">—</span></div>
+      <div class="result-sub" id="patternOD"></div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-title">Clasificación OI</div>
+      <div id="classOI"><span class="result-val" style="font-size:.9rem;color:var(--txt3);">—</span></div>
+      <div class="result-sub" id="patternOI"></div>
+    </div>
+    <div class="result-card" style="grid-column: 1/-1;">
+      <div class="result-card-title">Umbrales registrados (dB HL)</div>
+      <table class="threshold-table" id="thresholdTable">
+        <thead>
+          <tr>
+            <th>Oído</th>
+            <th>125</th><th>250</th><th>500</th>
+            <th>1000</th><th>2000</th><th>4000</th><th>8000</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--red);font-weight:700;">OD</td>
+            <td id="t_OD_125" class="td-empty">—</td>
+            <td id="t_OD_250" class="td-empty">—</td>
+            <td id="t_OD_500" class="td-empty">—</td>
+            <td id="t_OD_1000" class="td-empty">—</td>
+            <td id="t_OD_2000" class="td-empty">—</td>
+            <td id="t_OD_4000" class="td-empty">—</td>
+            <td id="t_OD_8000" class="td-empty">—</td>
+          </tr>
+          <tr>
+            <td style="color:var(--blue);font-weight:700;">OI</td>
+            <td id="t_OI_125" class="td-empty">—</td>
+            <td id="t_OI_250" class="td-empty">—</td>
+            <td id="t_OI_500" class="td-empty">—</td>
+            <td id="t_OI_1000" class="td-empty">—</td>
+            <td id="t_OI_2000" class="td-empty">—</td>
+            <td id="t_OI_4000" class="td-empty">—</td>
+            <td id="t_OI_8000" class="td-empty">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</main>
+</div>
+
+<!-- ═══════════════════ MODAL Pacientes ════════════════════ -->
+<div class="modal-overlay" id="modalPatients">
+  <div class="modal">
+    <h2>📋 Historial de Pacientes</h2>
+    <div class="patient-list" id="patientListEl"></div>
+    <div style="margin-top:14px;display:flex;gap:8px;">
+      <button class="btn btn-danger" onclick="App.clearAll()">🗑 Borrar todo</button>
+      <button class="btn btn-ghost" onclick="App.closePatients()" style="margin-left:auto;">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   AudioClin — Sistema de Audiometría Digital
+   Arquitectura MVVM modular
+   © 2025 — Uso educativo / investigación. NO es dispositivo médico.
+   ══════════════════════════════════════════════════════════════ */
+
+// ─── MODEL ──────────────────────────────────────────────────────────────────
+const Model = {
+  FREQS: [125, 250, 500, 1000, 2000, 4000, 8000],
+  DB_MIN: -10, DB_MAX: 120,
+
+  state: {
+    patient: { name: '', dob: '', sex: '', id: '', examiner: '', notes: '' },
+    currentFreq: 1000,
+    currentDB: 40,
+    currentEar: 'OD', // 'OD' | 'OI'
+    stimDuration: 1000,
+    maskingOn: false,
+    maskLevel: 30,
+    mode: 'manual', // 'manual' | 'auto'
+    thresholds: { OD: {}, OI: {} }, // freq -> dB
+    sessionId: null,
+    date: new Date().toLocaleDateString('es-ES'),
+    // Hughson-Westlake tracking
+    hw: {
+      responses: [],    // array of {db, heard}
+      phase: 'descend', // 'descend' | 'ascend'
+      step: 10,
+      confirmCount: 0,
+    }
+  },
+
+  classify(pta) {
+    if (pta === null) return { label: '—', cls: '' };
+    if (pta <= 20)  return { label: 'Normal',   cls: 'cls-normal' };
+    if (pta <= 40)  return { label: 'Leve',      cls: 'cls-leve' };
+    if (pta <= 55)  return { label: 'Moderada',  cls: 'cls-moderada' };
+    if (pta <= 70)  return { label: 'M-Severa',  cls: 'cls-severa' };
+    if (pta <= 90)  return { label: 'Severa',    cls: 'cls-severa' };
+    return           { label: 'Profunda',  cls: 'cls-profunda' };
+  },
+
+  calcPTA(ear) {
+    const t = Model.state.thresholds[ear];
+    const vals = [500, 1000, 2000].map(f => t[f]).filter(v => v !== undefined && v !== 999);
+    if (vals.length === 0) return null;
+    return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  },
+
+  detectPattern(ear) {
+    const t = Model.state.thresholds[ear];
+    const lows  = [500, 1000].map(f => t[f]).filter(v => v !== undefined);
+    const highs = [2000, 4000].map(f => t[f]).filter(v => v !== undefined);
+    if (lows.length === 0 || highs.length === 0) return '';
+    const avgLow  = lows.reduce((a,b)=>a+b,0)/lows.length;
+    const avgHigh = highs.reduce((a,b)=>a+b,0)/highs.length;
+    if (avgLow > 25 && avgHigh > 25 && Math.abs(avgLow - avgHigh) < 15) return 'Patrón: plano (posible conductiva/mixta)';
+    if (avgHigh - avgLow > 20) return 'Patrón: caída en agudos (neurosensorial probable)';
+    if (avgLow - avgHigh > 20) return 'Patrón: caída en graves (conductiva probable)';
+    return 'Patrón mixto o inespecífico';
+  },
+
+  serialize() {
+    return {
+      ...Model.state.patient,
+      sessionId: Model.state.sessionId,
+      date: Model.state.date,
+      thresholds: JSON.parse(JSON.stringify(Model.state.thresholds)),
+    };
+  },
+
+  loadPatients() {
+    try { return JSON.parse(localStorage.getItem('audioclin_patients') || '[]'); } catch { return []; }
+  },
+
+  savePatients(list) {
+    localStorage.setItem('audioclin_patients', JSON.stringify(list));
+  }
+};
+
+// ─── AUDIO ENGINE ────────────────────────────────────────────────────────────
+const Audio = (() => {
+  let ctx = null, gainNode = null, oscNode = null;
+  let maskCtx = null, maskGain = null, maskBuf = null, maskSrc = null;
+  let stimTimeout = null;
+  let waveAnimId = null;
+  let analyserNode = null;
+
+  function getCtx() {
+    if (!ctx || ctx.state === 'closed') {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  // Calibration: approximate mapping dBHL -> dBFS gain
+  // Assumes standard audiometric headphones; hardware-dependent
+  function dbHLtoGain(dbHL) {
+    const dbFS = dbHL - 90; // simplified; real calibration requires RETSPL tables
+    return Math.pow(10, dbFS / 20);
+  }
+
+  function startWaveViz() {
+    const canvas = document.getElementById('waveCanvas');
+    const wCtx   = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    function draw() {
+      waveAnimId = requestAnimationFrame(draw);
+      wCtx.clearRect(0, 0, W, H);
+      wCtx.fillStyle = 'rgba(22,27,34,0)';
+      if (!analyserNode || !oscNode) {
+        // draw flat line
+        wCtx.beginPath();
+        wCtx.strokeStyle = '#2a3444';
+        wCtx.moveTo(0, H/2); wCtx.lineTo(W, H/2);
+        wCtx.stroke(); return;
+      }
+      const bufLen = analyserNode.fftSize;
+      const data = new Float32Array(bufLen);
+      analyserNode.getFloatTimeDomainData(data);
+      wCtx.beginPath();
+      wCtx.strokeStyle = '#56d364';
+      wCtx.lineWidth = 1.5;
+      const sliceW = W / bufLen;
+      let x = 0;
+      for (let i = 0; i < bufLen; i++) {
+        const y = (data[i] * 0.5 + 0.5) * H;
+        i === 0 ? wCtx.moveTo(x, y) : wCtx.lineTo(x, y);
+        x += sliceW;
+      }
+      wCtx.stroke();
+    }
+    draw();
+  }
+
+  function stopWaveViz() {
+    if (waveAnimId) { cancelAnimationFrame(waveAnimId); waveAnimId = null; }
+    const canvas = document.getElementById('waveCanvas');
+    const wCtx   = canvas.getContext('2d');
+    wCtx.clearRect(0, 0, canvas.width, canvas.height);
+    wCtx.beginPath();
+    wCtx.strokeStyle = '#2a3444';
+    wCtx.moveTo(0, canvas.height/2); wCtx.lineTo(canvas.width, canvas.height/2);
+    wCtx.stroke();
+  }
+
+  function playTone(freq, dbHL, ear, durationMs, onEnd) {
+    stop();
+    const actx = getCtx();
+    gainNode    = actx.createGain();
+    analyserNode = actx.createAnalyser();
+    analyserNode.fftSize = 256;
+    oscNode     = actx.createOscillator();
+    oscNode.type = 'sine';
+    oscNode.frequency.setValueAtTime(freq, actx.currentTime);
+
+    const rawGain = dbHLtoGain(dbHL);
+    const clampedGain = Math.min(rawGain, 0.95);
+    gainNode.gain.setValueAtTime(0, actx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(clampedGain, actx.currentTime + 0.02);
+
+    // Channel routing
+    const merger = actx.createChannelMerger(2);
+    const splitter = actx.createChannelSplitter(1);
+
+    oscNode.connect(gainNode);
+    gainNode.connect(analyserNode);
+
+    if (ear === 'OD') {
+      analyserNode.connect(merger, 0, 0); // right
+      merger.connect(actx.destination);
+    } else {
+      analyserNode.connect(merger, 0, 1); // left
+      merger.connect(actx.destination);
+    }
+
+    oscNode.start();
+    startWaveViz();
+
+    // Fade out at end
+    const dur = durationMs / 1000;
+    gainNode.gain.setValueAtTime(clampedGain, actx.currentTime + dur - 0.02);
+    gainNode.gain.linearRampToValueAtTime(0, actx.currentTime + dur);
+
+    stimTimeout = setTimeout(() => {
+      stop();
+      if (typeof onEnd === 'function') onEnd();
+    }, durationMs);
+
+    // Masking (contralateral)
+    if (Model.state.maskingOn) {
+      playMasking(Model.state.maskLevel, ear === 'OD' ? 'OI' : 'OD', durationMs);
+    }
+  }
+
+  function playMasking(dbHL, ear, durationMs) {
+    try {
+      const actx = getCtx();
+      maskGain = actx.createGain();
+      const noiseLen = actx.sampleRate * (durationMs / 1000 + .1);
+      maskBuf = actx.createBuffer(1, noiseLen, actx.sampleRate);
+      const data = maskBuf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+      maskSrc = actx.createBufferSource();
+      maskSrc.buffer = maskBuf;
+
+      const g = dbHLtoGain(dbHL) * 0.5;
+      maskGain.gain.setValueAtTime(Math.min(g, 0.7), actx.currentTime);
+
+      const merger = actx.createChannelMerger(2);
+      maskSrc.connect(maskGain);
+      maskGain.connect(merger, 0, ear === 'OD' ? 0 : 1);
+      merger.connect(actx.destination);
+      maskSrc.start();
+    } catch(e) {}
+  }
+
+  function stop() {
+    if (stimTimeout) { clearTimeout(stimTimeout); stimTimeout = null; }
+    try { if (oscNode)  { oscNode.stop(); oscNode.disconnect(); oscNode = null; } } catch {}
+    try { if (gainNode) { gainNode.disconnect(); gainNode = null; } } catch {}
+    try { if (analyserNode) { analyserNode.disconnect(); analyserNode = null; } } catch {}
+    try { if (maskSrc)  { maskSrc.stop(); maskSrc.disconnect(); maskSrc = null; } } catch {}
+    try { if (maskGain) { maskGain.disconnect(); maskGain = null; } } catch {}
+    stopWaveViz();
+  }
+
+  return { playTone, stop, stopWaveViz };
+})();
+
+// ─── AUDIOGRAM RENDERER ────────────────────────────────────────────────────
+const Audiogram = (() => {
+  const FREQS     = [125, 250, 500, 1000, 2000, 4000, 8000];
+  const DB_MIN    = -10;
+  const DB_MAX    = 120;
+  const DB_STEP   = 10;
+  const COLORS    = {
+    bg: '#161b22', gridLine: '#1f2d3d', gridLineMaj: '#253040',
+    axisText: '#5a6679', freqText: '#8b949e',
+    OD: '#f44747', OI: '#4fc3f7',
+    activeMarker: 'rgba(88,166,255,0.15)'
+  };
+
+  let canvas, ctx, W, H, PAD;
+
+  function init() {
+    canvas = document.getElementById('audiogramCanvas');
+    ctx    = canvas.getContext('2d');
+    resize();
+    window.addEventListener('resize', () => { resize(); render(); });
+  }
+
+  function resize() {
+    const parent = canvas.parentElement;
+    W = parent.clientWidth - 32;
+    H = Math.max(320, parent.clientHeight - 80);
+    canvas.width  = W;
+    canvas.height = H;
+    PAD = { top: 36, right: 24, bottom: 32, left: 54 };
+  }
+
+  function freqToX(freq) {
+    const logMin = Math.log10(125);
+    const logMax = Math.log10(8000);
+    const t = (Math.log10(freq) - logMin) / (logMax - logMin);
+    return PAD.left + t * (W - PAD.left - PAD.right);
+  }
+
+  function dbToY(db) {
+    const t = (db - DB_MIN) / (DB_MAX - DB_MIN);
+    return PAD.top + t * (H - PAD.top - PAD.bottom);
+  }
+
+  function render() {
+    if (!canvas) return;
+    ctx.clearRect(0, 0, W, H);
+
+    // Background
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // dB grid lines
+    for (let db = DB_MIN; db <= DB_MAX; db += DB_STEP) {
+      const y = dbToY(db);
+      ctx.beginPath();
+      ctx.strokeStyle = db % 20 === 0 ? COLORS.gridLineMaj : COLORS.gridLine;
+      ctx.lineWidth = db % 20 === 0 ? 0.8 : 0.5;
+      ctx.moveTo(PAD.left, y);
+      ctx.lineTo(W - PAD.right, y);
+      ctx.stroke();
+      // Label
+      ctx.fillStyle = COLORS.axisText;
+      ctx.font = '9px "Courier New"';
+      ctx.textAlign = 'right';
+      ctx.fillText(db, PAD.left - 5, y + 3);
+    }
+
+    // Normal hearing zone (shaded 0-25 dB)
+    const y0 = dbToY(0), y25 = dbToY(25);
+    const grad = ctx.createLinearGradient(0, y0, 0, y25);
+    grad.addColorStop(0, 'rgba(86,211,100,0.06)');
+    grad.addColorStop(1, 'rgba(86,211,100,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(PAD.left, y0, W - PAD.left - PAD.right, y25 - y0);
+
+    // Frequency grid lines & labels
+    FREQS.forEach(f => {
+      const x = freqToX(f);
+      ctx.beginPath();
+      ctx.strokeStyle = COLORS.gridLine;
+      ctx.lineWidth = 0.5;
+      ctx.setLineDash([3, 4]);
+      ctx.moveTo(x, PAD.top);
+      ctx.lineTo(x, H - PAD.bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = COLORS.freqText;
+      ctx.font = '9px "Courier New"';
+      ctx.textAlign = 'center';
+      const label = f >= 1000 ? (f/1000) + 'k' : f;
+      ctx.fillText(label, x, PAD.top - 8);
+    });
+
+    // Axis labels
+    ctx.save();
+    ctx.translate(11, H / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = COLORS.axisText;
+    ctx.font = '9px "Courier New"';
+    ctx.textAlign = 'center';
+    ctx.fillText('PÉRDIDA AUDITIVA (dB HL)', 0, 0);
+    ctx.restore();
+
+    ctx.fillStyle = COLORS.axisText;
+    ctx.font = '9px "Courier New"';
+    ctx.textAlign = 'center';
+    ctx.fillText('FRECUENCIA (Hz)', W / 2, H - 4);
+
+    // Highlight active frequency column
+    const ax = freqToX(Model.state.currentFreq);
+    ctx.fillStyle = COLORS.activeMarker;
+    ctx.fillRect(ax - 18, PAD.top, 36, H - PAD.top - PAD.bottom);
+
+    // Current DB indicator (dashed line)
+    const adby = dbToY(Model.state.currentDB);
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(88,166,255,0.35)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    ctx.moveTo(PAD.left, adby);
+    ctx.lineTo(W - PAD.right, adby);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Thresholds
+    ['OD', 'OI'].forEach(ear => {
+      const color = ear === 'OD' ? COLORS.OD : COLORS.OI;
+      const t = Model.state.thresholds[ear];
+      const keys = FREQS.filter(f => t[f] !== undefined);
+
+      // Lines connecting points
+      if (keys.length > 1) {
+        ctx.beginPath();
+        ctx.strokeStyle = color + '88';
+        ctx.lineWidth = 1.5;
+        keys.forEach((f, i) => {
+          const x = freqToX(f), y = dbToY(t[f]);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      // Symbols
+      keys.forEach(f => {
+        const x = freqToX(f), y = dbToY(t[f]);
+        drawSymbol(ctx, ear, x, y, color);
+      });
+    });
+
+    // Legend / header text inside canvas
+    ctx.fillStyle = '#2a3444';
+    ctx.fillRect(PAD.left, 2, 180, 14);
+    ctx.fillStyle = '#5a6679';
+    ctx.font = '8px "Courier New"';
+    ctx.textAlign = 'left';
+    ctx.fillText('RANGO NORMAL (0–25 dB)', PAD.left + 4, 11);
+  }
+
+  function drawSymbol(ctx, ear, x, y, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle   = color;
+    ctx.lineWidth   = 2.5;
+    const r = 8;
+    if (ear === 'OD') {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r);
+      ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  return { init, render, resize };
+})();
+
+// ─── VIEWMODEL ────────────────────────────────────────────────────────────
+const ViewModel = {
+  isPlaying: false,
+  autoTimeout: null,
+  noResponseTimeout: null,
+  inResponseWindow: false,
+  respondedThisTrial: false,
+
+  setEar(ear) {
+    Model.state.currentEar = ear;
+    document.getElementById('btnOD').className = `ear-btn ${ear==='OD'?'active-od':''}`;
+    document.getElementById('btnOI').className = `ear-btn ${ear==='OI'?'active-oi':''}`;
+    ViewModel.updateFreqGrid();
+  },
+
+  setFreq(freq) {
+    Model.state.currentFreq = freq;
+    document.getElementById('freqDisplay').textContent = freq;
+    ViewModel.updateFreqGrid();
+    Audiogram.render();
+  },
+
+  setDB(val) {
+    Model.state.currentDB = val;
+    document.getElementById('dbDisplay').textContent = val;
+    document.getElementById('dbSlider').value = val;
+  },
+
+  stepDB(delta) {
+    const newVal = Math.max(Model.DB_MIN, Math.min(Model.DB_MAX, Model.state.currentDB + delta));
+    ViewModel.setDB(newVal);
+  },
+
+  setStatus(state, text) {
+    const dot  = document.getElementById('statusDot');
+    const txtEl = document.getElementById('statusText');
+    dot.className = `status-dot ${state}`;
+    txtEl.textContent = text;
+  },
+
+  updateFreqGrid() {
+    const t = Model.state.thresholds;
+    Model.FREQS.forEach(f => {
+      const btn = document.getElementById(`fq_${f}`);
+      if (!btn) return;
+      const hasOD = t.OD[f] !== undefined;
+      const hasOI = t.OI[f] !== undefined;
+      btn.className = [
+        'freq-btn',
+        f === Model.state.currentFreq ? 'active' : '',
+        hasOD && hasOI ? 'done-both' : hasOD ? 'done-od' : hasOI ? 'done-oi' : ''
+      ].filter(Boolean).join(' ');
+    });
+  },
+
+  updateTable() {
+    ['OD', 'OI'].forEach(ear => {
+      Model.FREQS.forEach(f => {
+        const cell = document.getElementById(`t_${ear}_${f}`);
+        if (!cell) return;
+        const val = Model.state.thresholds[ear][f];
+        if (val !== undefined) {
+          cell.textContent = val === 999 ? 'NR' : val;
+          cell.className = ear === 'OD' ? 'td-od' : 'td-oi';
+        } else {
+          cell.textContent = '—';
+          cell.className = 'td-empty';
+        }
+      });
+    });
+  },
+
+  updateResults() {
+    ['OD', 'OI'].forEach(ear => {
+      const pta = Model.calcPTA(ear);
+      const cls = Model.classify(pta);
+      const pat = Model.detectPattern(ear);
+      document.getElementById(`pta${ear}`).textContent = pta !== null ? pta + ' dB' : '—';
+      const clsEl = document.getElementById(`class${ear}`);
+      if (pta !== null) {
+        clsEl.innerHTML = `<span class="classification-badge ${cls.cls}">${cls.label}</span>`;
+      } else {
+        clsEl.innerHTML = `<span class="result-val" style="font-size:.9rem;color:var(--txt3);">—</span>`;
+      }
+      document.getElementById(`pattern${ear}`).textContent = pat;
+    });
+  },
+
+  recordThreshold() {
+    const { currentFreq, currentDB, currentEar } = Model.state;
+    Model.state.thresholds[currentEar][currentFreq] = currentDB;
+    ViewModel.updateTable();
+    ViewModel.updateResults();
+    ViewModel.updateFreqGrid();
+    Audiogram.render();
+    ViewModel.setStatus('idle', `Umbral OD registrado: ${currentFreq}Hz = ${currentDB}dB`);
+  },
+
+  clearFreq() {
+    const { currentFreq, currentEar } = Model.state;
+    delete Model.state.thresholds[currentEar][currentFreq];
+    ViewModel.updateTable();
+    ViewModel.updateResults();
+    ViewModel.updateFreqGrid();
+    Audiogram.render();
+  },
+
+  playStim(onEnd) {
+    if (ViewModel.isPlaying) return;
+    ViewModel.isPlaying = true;
+    ViewModel.inResponseWindow = true;
+    const { currentFreq, currentDB, currentEar, stimDuration } = Model.state;
+    document.getElementById('btnPlay').disabled = true;
+    document.getElementById('btnStop').disabled = false;
+    document.getElementById('btnResponse').classList.remove('disabled-state');
+    ViewModel.setStatus('playing', `Emitiendo ${currentFreq}Hz a ${currentDB}dB HL — ${currentEar}`);
+
+    Audio.playTone(currentFreq, currentDB, currentEar, stimDuration, () => {
+      ViewModel.isPlaying = false;
+      document.getElementById('btnPlay').disabled = false;
+      document.getElementById('btnStop').disabled = true;
+      document.getElementById('btnResponse').classList.add('disabled-state');
+      ViewModel.setStatus('waiting', 'Esperando respuesta del paciente...');
+      if (typeof onEnd === 'function') onEnd();
+    });
+  },
+
+  stopStim() {
+    Audio.stop();
+    ViewModel.isPlaying = false;
+    document.getElementById('btnPlay').disabled = false;
+    document.getElementById('btnStop').disabled = true;
+    document.getElementById('btnResponse').classList.add('disabled-state');
+    document.getElementById('btnResponse').classList.remove('active');
+    ViewModel.setStatus('idle', 'Estímulo detenido');
+  },
+
+  patientResponded() {
+    // Acepta respuesta durante el estímulo O durante la ventana de respuesta post-estímulo
+    if (!ViewModel.inResponseWindow) return;
+    if (ViewModel.respondedThisTrial) return; // evita doble registro
+
+    ViewModel.respondedThisTrial = true;
+    const btn = document.getElementById('btnResponse');
+    btn.classList.add('active');
+    setTimeout(() => btn.classList.remove('active'), 400);
+    ViewModel.setStatus('idle', '✔ Respuesta registrada');
+
+    if (Model.state.mode === 'auto') {
+      // Cancela el timeout de "no respuesta"
+      if (ViewModel.noResponseTimeout) {
+        clearTimeout(ViewModel.noResponseTimeout);
+        ViewModel.noResponseTimeout = null;
+      }
+      // Si el tono sigue sonando, pararlo antes de procesar
+      if (ViewModel.isPlaying) {
+        Audio.stop();
+        ViewModel.isPlaying = false;
+        document.getElementById('btnPlay').disabled = false;
+        document.getElementById('btnStop').disabled = true;
+      }
+      ViewModel.inResponseWindow = false;
+      document.getElementById('btnResponse').classList.add('disabled-state');
+      ViewModel.hwProcessResponse(true);
+    }
+  },
+
+  // ── Hughson-Westlake (ISO 8253-1) ───────────────────────────────
+  // Reglas:
+  //   · Escucha  → bajar 10 dB
+  //   · No escucha → subir 5 dB
+  //   · Umbral = nivel al que responde ≥2 veces de ≥3 presentaciones ascendentes
+  hwReset() {
+    Model.state.hw = {
+      confirmCount: 0,   // respuestas afirmativas al nivel actual (subiendo)
+      ascendTrials: 0,   // presentaciones al nivel actual en fase ascendente
+      lastDirection: 'descend', // dirección del último paso
+    };
+  },
+
+  hwProcessResponse(heard) {
+    const hw  = Model.state.hw;
+    const db  = Model.state.currentDB;
+
+    if (heard) {
+      // Vino subiendo → contar confirmación
+      if (hw.lastDirection === 'ascend') {
+        hw.confirmCount++;
+      } else {
+        hw.confirmCount = 1; // primera respuesta
+      }
+
+      if (hw.confirmCount >= 2) {
+        // ─── UMBRAL ENCONTRADO ───
+        ViewModel.recordThreshold();
+        ViewModel.setStatus('idle',
+          `✔ Umbral: ${Model.state.currentFreq} Hz = ${db} dB HL (${Model.state.currentEar})`);
+        ViewModel.hwReset();
+        if (Model.state.mode === 'auto') ViewModel.autoNextFreq();
+        return;
+      }
+
+      // Escuchó pero aún no confirma → bajar 10 dB y reiniciar cuenta
+      hw.confirmCount = 0;
+      hw.lastDirection = 'descend';
+      ViewModel.stepDB(-10);
+
+    } else {
+      // No escuchó → subir 5 dB
+      hw.confirmCount  = 0;
+      hw.lastDirection = 'ascend';
+      ViewModel.stepDB(5);
+
+      // Límite de seguridad: no superar 110 dB HL en automático
+      if (Model.state.currentDB >= 110) {
+        ViewModel.setStatus('error', `⚠ No respuesta hasta 110 dB HL — umbral no determinado en ${Model.state.currentFreq} Hz`);
+        Model.state.thresholds[Model.state.currentEar][Model.state.currentFreq] = 999; // centinela "sin respuesta"
+        ViewModel.updateTable();
+        ViewModel.updateFreqGrid();
+        ViewModel.hwReset();
+        if (Model.state.mode === 'auto') ViewModel.autoNextFreq();
+        return;
+      }
+    }
+
+    if (Model.state.mode === 'auto') ViewModel.autoScheduleNext();
+  },
+
+  autoScheduleNext() {
+    if (Model.state.mode !== 'auto') return;
+    if (ViewModel.autoTimeout) { clearTimeout(ViewModel.autoTimeout); ViewModel.autoTimeout = null; }
+
+    // Intervalo inter-estímulo variable (1.5–3 s), tal como recomienda ISO 8253
+    const isi = 1500 + Math.random() * 1500;
+
+    ViewModel.autoTimeout = setTimeout(() => {
+      if (Model.state.mode !== 'auto') return;
+
+      ViewModel.respondedThisTrial = false;
+      ViewModel.inResponseWindow   = true;
+
+      // Duración del estímulo desde el control UI
+      const dur = Model.state.stimDuration;
+
+      // Actualizar UI: ventana abierta
+      document.getElementById('btnResponse').classList.remove('disabled-state');
+      ViewModel.setStatus('playing',
+        `▶ ${Model.state.currentFreq} Hz · ${Model.state.currentDB} dB HL · ${Model.state.currentEar}`);
+
+      Audio.playTone(
+        Model.state.currentFreq,
+        Model.state.currentDB,
+        Model.state.currentEar,
+        dur,
+        () => {
+          // Tono terminado — mantener ventana de respuesta abierta 1.5 s
+          ViewModel.isPlaying = false;
+          document.getElementById('btnPlay').disabled = false;
+          document.getElementById('btnStop').disabled = true;
+          ViewModel.setStatus('waiting', 'Esperando respuesta del paciente...');
+
+          if (!ViewModel.respondedThisTrial) {
+            // Ventana post-estímulo: 1500 ms
+            ViewModel.noResponseTimeout = setTimeout(() => {
+              if (!ViewModel.respondedThisTrial && Model.state.mode === 'auto') {
+                ViewModel.inResponseWindow = false;
+                document.getElementById('btnResponse').classList.add('disabled-state');
+                ViewModel.hwProcessResponse(false);
+              }
+            }, 1500);
+          }
+        }
+      );
+
+      // Marcar isPlaying manualmente (playStim ya lo hace, pero lo repetimos aquí por claridad)
+      ViewModel.isPlaying = true;
+      document.getElementById('btnPlay').disabled = true;
+      document.getElementById('btnStop').disabled = false;
+
+    }, isi);
+  },
+
+  autoNextFreq() {
+    if (Model.state.mode !== 'auto') return;
+    const freqs = Model.FREQS;
+    const ear   = Model.state.currentEar;
+
+    // Siguiente frecuencia sin umbral en este oído
+    const next = freqs.find(f =>
+      Model.state.thresholds[ear][f] === undefined && f > Model.state.currentFreq
+    );
+
+    if (next) {
+      ViewModel.setFreq(next);
+      ViewModel.setDB(40);
+      ViewModel.hwReset();
+      ViewModel.autoScheduleNext();
+      return;
+    }
+
+    // Fin de frecuencias para este oído
+    if (ear === 'OD') {
+      ViewModel.setStatus('waiting', 'OD completado — iniciando OI...');
+      ViewModel.setEar('OI');
+      ViewModel.setFreq(freqs[0]);
+      ViewModel.setDB(40);
+      ViewModel.hwReset();
+      setTimeout(() => ViewModel.autoScheduleNext(), 2000);
+    } else {
+      // Fin completo
+      Model.state.mode = 'manual';
+      document.getElementById('modeTag').className  = 'mode-tag mode-manual';
+      document.getElementById('modeTag').textContent = 'MANUAL';
+      document.getElementById('btnResponse').classList.add('disabled-state');
+      ViewModel.inResponseWindow = false;
+      ViewModel.setStatus('idle', '✔ Audiometría automática completada');
+    }
+  },
+
+  toggleMode() {
+    const tag = document.getElementById('modeTag');
+    if (Model.state.mode === 'manual') {
+      Model.state.mode = 'auto';
+      tag.className   = 'mode-tag mode-auto';
+      tag.textContent = 'AUTO';
+      ViewModel.hwReset();
+      ViewModel.setFreq(Model.FREQS[0]);
+      ViewModel.setEar('OD');
+      ViewModel.setDB(40);
+      ViewModel.respondedThisTrial = false;
+      ViewModel.inResponseWindow   = false;
+      ViewModel.setStatus('waiting', 'Modo AUTO — Hughson-Westlake iniciando...');
+      ViewModel.autoScheduleNext();
+    } else {
+      Model.state.mode = 'manual';
+      tag.className   = 'mode-tag mode-manual';
+      tag.textContent = 'MANUAL';
+      if (ViewModel.autoTimeout)    { clearTimeout(ViewModel.autoTimeout);    ViewModel.autoTimeout    = null; }
+      if (ViewModel.noResponseTimeout) { clearTimeout(ViewModel.noResponseTimeout); ViewModel.noResponseTimeout = null; }
+      ViewModel.inResponseWindow = false;
+      ViewModel.stopStim();
+      ViewModel.setStatus('idle', 'Modo manual');
+    }
+  },
+
+  // ── Weber ────────────────────────────────────────────────────────
+  weberTest() {
+    const { thresholds } = Model.state;
+    const btn = document.getElementById('btnWeber');
+    const res = document.getElementById('weberResult');
+    res.style.display = 'none';
+    btn.disabled = true;
+    // Play 1kHz binaural at moderate level
+    const actx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc  = actx.createOscillator();
+    const g    = actx.createGain();
+    osc.frequency.value = 1000;
+    g.gain.value = 0.25;
+    osc.connect(g); g.connect(actx.destination);
+    osc.start(); setTimeout(() => { osc.stop(); actx.close(); }, 3000);
+    btn.textContent = '⏳ En prueba... (3s)';
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = '▶ Iniciar Weber 1kHz';
+      res.style.display = 'block';
+      // Interpretation based on thresholds
+      const od = thresholds.OD[1000], oi = thresholds.OI[1000];
+      if (od === undefined || oi === undefined) {
+        res.textContent = 'Weber: indeterminado (faltan umbrales a 1kHz). Pregunte al paciente dónde escucha el tono.';
+        return;
+      }
+      const diff = Math.abs(od - oi);
+      if (diff < 10) res.textContent = 'Weber: centralizado (bilateral simétrico)';
+      else if (od > oi) res.textContent = `Weber: lateraliza a OI (peor OD, +${diff}dB) — Neurosensorial OD o conductiva OI`;
+      else              res.textContent = `Weber: lateraliza a OD (peor OI, +${diff}dB) — Neurosensorial OI o conductiva OD`;
+    }, 3200);
+  }
+};
+
+// ─── APP CONTROLLER ──────────────────────────────────────────────────────────
+const App = {
+  init() {
+    // Build freq grid
+    const grid = document.getElementById('freqGrid');
+    Model.FREQS.forEach(f => {
+      const btn = document.createElement('button');
+      btn.className = 'freq-btn';
+      btn.id = `fq_${f}`;
+      btn.textContent = f >= 1000 ? (f/1000)+'k' : f;
+      btn.onclick = () => ViewModel.setFreq(f);
+      grid.appendChild(btn);
+    });
+
+    // Date
+    document.getElementById('dateDisplay').textContent = Model.state.date;
+
+    // Init audiogram
+    Audiogram.init();
+    Audiogram.render();
+
+    // ViewModel defaults
+    ViewModel.setFreq(1000);
+    ViewModel.setDB(40);
+    ViewModel.setEar('OD');
+    ViewModel.setStatus('idle', 'Listo — seleccione frecuencia y emita tono');
+
+    // Masking toggle
+    document.getElementById('maskingOn').addEventListener('change', function() {
+      Model.state.maskingOn = this.checked;
+      document.getElementById('maskPanel').style.display = this.checked ? 'block' : 'none';
+    });
+    document.getElementById('maskLevel').addEventListener('input', function() {
+      Model.state.maskLevel = +this.value;
+      document.getElementById('maskLevelDisplay').textContent = this.value;
+    });
+
+    // Stim duration
+    document.getElementById('stimDuration').addEventListener('input', function() {
+      Model.state.stimDuration = +this.value;
+    });
+
+    // Initial waveform idle
+    Audio.stopWaveViz();
+  },
+
+  setEar: (ear)  => ViewModel.setEar(ear),
+  setDB:  (val)  => ViewModel.setDB(val),
+  stepDB: (d)    => ViewModel.stepDB(d),
+  playStim:       () => ViewModel.playStim(),
+  stopStim:       () => ViewModel.stopStim(),
+  patientResponded: () => ViewModel.patientResponded(),
+  recordThreshold:  () => ViewModel.recordThreshold(),
+  clearFreq:        () => ViewModel.clearFreq(),
+  toggleMode:       () => ViewModel.toggleMode(),
+  weberTest:        () => ViewModel.weberTest(),
+
+  newSession() {
+    if (!confirm('¿Iniciar nueva sesión? Los datos actuales se perderán si no los guarda.')) return;
+
+    // 1. Detener audio y modo auto
+    if (ViewModel.autoTimeout) { clearTimeout(ViewModel.autoTimeout); ViewModel.autoTimeout = null; }
+    if (ViewModel.noResponseTimeout) { clearTimeout(ViewModel.noResponseTimeout); ViewModel.noResponseTimeout = null; }
+    Audio.stop();
+    ViewModel.isPlaying         = false;
+    ViewModel.inResponseWindow  = false;
+    ViewModel.respondedThisTrial = false;
+
+    // 2. Resetear estado del modelo
+    Model.state.thresholds = { OD: {}, OI: {} };
+    Model.state.sessionId  = Date.now().toString();
+    Model.state.date       = new Date().toLocaleDateString('es-ES');
+    Model.state.currentFreq  = 1000;
+    Model.state.currentDB    = 40;
+    Model.state.currentEar   = 'OD';
+    Model.state.mode         = 'manual';
+    Model.state.maskingOn    = false;
+    Model.state.maskLevel    = 30;
+    ViewModel.hwReset();
+
+    // 3. Limpiar formulario paciente
+    ['patName','patDob','patId','patExam','patNotes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('patSex').value = '';
+
+    // 4. Resetear controles UI
+    document.getElementById('dateDisplay').textContent = Model.state.date;
+    document.getElementById('dbSlider').value = 40;
+    document.getElementById('dbDisplay').textContent = '40';
+    document.getElementById('freqDisplay').textContent = '1000';
+    document.getElementById('stimDuration').value = 1000;
+    Model.state.stimDuration = 1000;
+
+    // 5. Resetear modo tag
+    const tag = document.getElementById('modeTag');
+    tag.className   = 'mode-tag mode-manual';
+    tag.textContent = 'MANUAL';
+
+    // 6. Resetear botones de audio
+    document.getElementById('btnPlay').disabled = false;
+    document.getElementById('btnStop').disabled = true;
+    document.getElementById('btnResponse').classList.add('disabled-state');
+    document.getElementById('btnResponse').classList.remove('active');
+
+    // 7. Resetear masking
+    document.getElementById('maskingOn').checked = false;
+    document.getElementById('maskPanel').style.display = 'none';
+    document.getElementById('maskLevel').value = 30;
+    document.getElementById('maskLevelDisplay').textContent = '30';
+
+    // 8. Resetear Weber
+    document.getElementById('weberResult').style.display = 'none';
+    document.getElementById('btnWeber').disabled = false;
+    document.getElementById('btnWeber').textContent = '▶ Iniciar Weber 1kHz';
+
+    // 9. Actualizar vista
+    ViewModel.setEar('OD');
+    ViewModel.setFreq(1000);
+    ViewModel.updateTable();
+    ViewModel.updateResults();
+    ViewModel.updateFreqGrid();
+    Audiogram.render();
+    ViewModel.setStatus('idle', 'Nueva sesión iniciada — listo para prueba');
+  },
+
+  savePatient() {
+    const name = document.getElementById('patName').value.trim();
+    if (!name) { alert('Introduzca el nombre del paciente'); return; }
+    Model.state.patient = {
+      name, dob: document.getElementById('patDob').value,
+      sex: document.getElementById('patSex').value,
+      id: document.getElementById('patId').value,
+      examiner: document.getElementById('patExam').value,
+      notes: document.getElementById('patNotes').value
+    };
+    if (!Model.state.sessionId) Model.state.sessionId = Date.now().toString();
+    const list = Model.loadPatients();
+    const idx  = list.findIndex(p => p.sessionId === Model.state.sessionId);
+    const record = Model.serialize();
+    if (idx >= 0) list[idx] = record; else list.unshift(record);
+    Model.savePatients(list);
+    ViewModel.setStatus('idle', '💾 Datos guardados correctamente');
+  },
+
+  openPatients() {
+    const list = Model.loadPatients();
+    const el   = document.getElementById('patientListEl');
+    el.innerHTML = list.length === 0
+      ? '<p style="color:var(--txt3);font-size:.8rem;padding:10px;">Sin pacientes guardados.</p>'
+      : list.map((p, i) => `
+          <div class="patient-item" onclick="App.loadPatient(${i})">
+            <div>
+              <div>${p.name || 'Sin nombre'}</div>
+              <div class="patient-item-meta">${p.date||''} · HC: ${p.id||'—'} · ${p.sex||'—'}</div>
+            </div>
+            <button class="del-btn" onclick="event.stopPropagation();App.deletePatient(${i})">✕</button>
+          </div>`).join('');
+    document.getElementById('modalPatients').classList.add('open');
+  },
+
+  closePatients() { document.getElementById('modalPatients').classList.remove('open'); },
+
+  loadPatient(i) {
+    const list = Model.loadPatients();
+    const p    = list[i];
+    if (!p) return;
+    Model.state.patient    = { name: p.name, dob: p.dob, sex: p.sex, id: p.id, examiner: p.examiner, notes: p.notes };
+    Model.state.sessionId  = p.sessionId;
+    Model.state.date       = p.date;
+    Model.state.thresholds = p.thresholds || { OD: {}, OI: {} };
+    document.getElementById('patName').value  = p.name || '';
+    document.getElementById('patDob').value   = p.dob  || '';
+    document.getElementById('patSex').value   = p.sex  || '';
+    document.getElementById('patId').value    = p.id   || '';
+    document.getElementById('patExam').value  = p.examiner || '';
+    document.getElementById('patNotes').value = p.notes || '';
+    document.getElementById('dateDisplay').textContent = p.date || '';
+    ViewModel.updateTable();
+    ViewModel.updateResults();
+    ViewModel.updateFreqGrid();
+    Audiogram.render();
+    App.closePatients();
+    ViewModel.setStatus('idle', `Paciente cargado: ${p.name}`);
+  },
+
+  deletePatient(i) {
+    if (!confirm('¿Eliminar este paciente?')) return;
+    const list = Model.loadPatients();
+    list.splice(i, 1);
+    Model.savePatients(list);
+    App.openPatients();
+  },
+
+  clearAll() {
+    if (!confirm('¿Eliminar TODOS los pacientes? Esta acción es irreversible.')) return;
+    localStorage.removeItem('audioclin_patients');
+    App.openPatients();
+  },
+
+  exportJSON() {
+    const data = JSON.stringify(Model.serialize(), null, 2);
+    App._download(`audioclin_${Date.now()}.json`, 'application/json', data);
+  },
+
+  exportCSV() {
+    const t = Model.state.thresholds;
+    const freqs = Model.FREQS;
+    let csv = 'Oído,' + freqs.join(',') + '\n';
+    csv += 'OD,' + freqs.map(f => t.OD[f] !== undefined ? t.OD[f] : '').join(',') + '\n';
+    csv += 'OI,' + freqs.map(f => t.OI[f] !== undefined ? t.OI[f] : '').join(',') + '\n';
+    csv += '\nPTA OD,' + (Model.calcPTA('OD') ?? '') + '\n';
+    csv += 'PTA OI,' + (Model.calcPTA('OI') ?? '') + '\n';
+    App._download(`audioclin_${Date.now()}.csv`, 'text/csv', csv);
+  },
+
+  _download(filename, type, content) {
+    const a   = document.createElement('a');
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+};
+
+// ─── BOOT ────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => App.init());
+window.addEventListener('click', e => {
+  if (e.target === document.getElementById('modalPatients')) App.closePatients();
+});
+</script>
+</body>
+</html>
