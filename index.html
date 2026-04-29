@@ -7,33 +7,41 @@
 <style>
   /* ─── Variables & Reset ─────────────────────────────────────────────── */
   :root {
-    --bg:        #0d1117;
-    --surface:   #161b22;
-    --surface2:  #1c2230;
-    --border:    #2a3444;
-    --border2:   #3a4a5e;
-    --txt:       #e6edf3;
-    --txt2:      #8b949e;
-    --txt3:      #5a6679;
-    --accent:    #58a6ff;
-    --accent2:   #1f6feb;
-    --red:       #f44747;
+    /* Fondos: aclarados respecto al original para mejorar contraste relativo */
+    --bg:        #111820;
+    --surface:   #1a2230;
+    --surface2:  #212e40;
+    /* Bordes: más visibles */
+    --border:    #37506a;
+    --border2:   #4e6a84;
+    /* Texto — jerarquía de 3 niveles, cumplimiento WCAG AA */
+    --txt:       #f0f6fc;   /* primario: ratio ~12:1 s/ --bg  */
+    --txt2:      #b8cad8;   /* secundario: ratio ~5.5:1         */
+    --txt3:      #8299ad;   /* auxiliar: ratio ~3.2:1            */
+    /* Acento */
+    --accent:    #64b5f6;
+    --accent2:   #1976d2;
+    /* Semáforo clínico */
+    --red:       #ef5350;
     --blue:      #4fc3f7;
-    --green:     #56d364;
-    --yellow:    #e3b341;
-    --orange:    #ff8c42;
-    --grid-line: #1f2d3d;
+    --green:     #66bb6a;
+    --yellow:    #ffca28;
+    --orange:    #ffa726;
+    --grid-line: #253040;
     --radius:    6px;
-    --shadow:    0 4px 24px rgba(0,0,0,0.5);
+    --shadow:    0 4px 24px rgba(0,0,0,0.55);
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { font-size: 14px; }
+  /* Tamaño base: 14px → 15px */
+  html { font-size: 15px; }
   body {
     font-family: 'Courier New', 'Lucida Console', monospace;
     background: var(--bg);
     color: var(--txt);
     min-height: 100vh;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   /* ─── Layout ─────────────────────────────────────────────────────────── */
   #app { display: flex; flex-direction: column; min-height: 100vh; }
@@ -62,13 +70,13 @@
     position: absolute; top: 50%; left: 0; right: 0;
     height: 1px; background: var(--accent); opacity: .5;
   }
-  h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: .08em; color: var(--txt); }
+  h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: .08em; color: var(--txt); }
   h1 span { color: var(--accent); }
-  .header-meta { font-size: .7rem; color: var(--txt3); letter-spacing: .05em; }
+  .header-meta { font-size: .72rem; color: var(--txt2); letter-spacing: .05em; }
   .disclaimer-pill {
-    font-size: .65rem; padding: 3px 8px;
-    background: rgba(227,179,65,.12); border: 1px solid rgba(227,179,65,.3);
-    border-radius: 20px; color: var(--yellow); letter-spacing: .04em;
+    font-size: .68rem; padding: 4px 10px;
+    background: rgba(255,202,40,.12); border: 1px solid rgba(255,202,40,.35);
+    border-radius: 20px; color: var(--yellow); letter-spacing: .04em; font-weight: 600;
   }
 
   main {
@@ -89,22 +97,22 @@
   }
   .panel { padding: 14px 16px; border-bottom: 1px solid var(--border); }
   .panel-title {
-    font-size: .65rem; font-weight: 700; letter-spacing: .12em;
-    color: var(--txt3); text-transform: uppercase; margin-bottom: 10px;
+    font-size: .72rem; font-weight: 800; letter-spacing: .10em;
+    color: var(--txt2); text-transform: uppercase; margin-bottom: 10px;
     display: flex; align-items: center; gap: 6px;
   }
   .panel-title::before {
     content: ''; width: 6px; height: 6px;
-    background: var(--accent); border-radius: 1px;
+    background: var(--accent); border-radius: 1px; flex-shrink: 0;
   }
-  label { display: block; font-size: .75rem; color: var(--txt2); margin-bottom: 3px; }
+  label { display: block; font-size: .80rem; color: var(--txt2); margin-bottom: 4px; font-weight: 600; }
   input[type="text"], input[type="number"], input[type="date"], select {
-    width: 100%; padding: 6px 8px;
+    width: 100%; padding: 7px 9px;
     background: var(--surface2); border: 1px solid var(--border);
-    border-radius: var(--radius); color: var(--txt); font-family: inherit; font-size: .8rem;
+    border-radius: var(--radius); color: var(--txt); font-family: inherit; font-size: .85rem;
     outline: none; transition: border-color .2s;
   }
-  input:focus, select:focus { border-color: var(--accent2); }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(100,181,246,.15); }
   .form-row { margin-bottom: 8px; }
   .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
@@ -113,15 +121,15 @@
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
     margin-bottom: 10px;
   }
-  .ctrl-label { font-size: .7rem; color: var(--txt2); margin-bottom: 4px; display: block; }
+  .ctrl-label { font-size: .75rem; color: var(--txt2); margin-bottom: 4px; display: block; font-weight: 600; }
   .ctrl-val {
-    font-size: 1.1rem; font-weight: 700; color: var(--accent);
+    font-size: 1.25rem; font-weight: 700; color: var(--accent);
     font-family: 'Courier New', monospace;
   }
-  .ctrl-unit { font-size: .65rem; color: var(--txt3); }
+  .ctrl-unit { font-size: .7rem; color: var(--txt3); }
   .ctrl-box {
     background: var(--surface2); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 6px 10px; text-align: center;
+    border-radius: var(--radius); padding: 8px 10px; text-align: center;
   }
 
   input[type="range"] {
@@ -140,31 +148,31 @@
 
   .ear-toggle { display: flex; gap: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
   .ear-btn {
-    flex: 1; padding: 6px; border: none; background: var(--surface2);
-    color: var(--txt2); font-family: inherit; font-size: .78rem;
-    cursor: pointer; transition: all .2s; font-weight: 600;
+    flex: 1; padding: 8px; border: none; background: var(--surface2);
+    color: var(--txt2); font-family: inherit; font-size: .82rem;
+    cursor: pointer; transition: all .2s; font-weight: 700;
   }
-  .ear-btn.active-od { background: rgba(244,71,71,.2); color: var(--red); border-right: 1px solid var(--border); }
-  .ear-btn.active-oi { background: rgba(79,195,247,.2); color: var(--blue); }
+  .ear-btn.active-od { background: rgba(239,83,80,.22); color: #ef9a9a; border-right: 1px solid var(--border); }
+  .ear-btn.active-oi { background: rgba(79,195,247,.22); color: #b3e5fc; }
   .ear-btn:hover:not(.active-od):not(.active-oi) { background: var(--border); color: var(--txt); }
 
   /* ─── Buttons ─────────────────────────────────────────────────────────── */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     padding: 8px 14px; border: none; border-radius: var(--radius);
-    font-family: inherit; font-size: .78rem; font-weight: 700;
+    font-family: inherit; font-size: .82rem; font-weight: 700;
     cursor: pointer; transition: all .15s; letter-spacing: .04em;
   }
   .btn-primary { background: var(--accent2); color: #fff; }
-  .btn-primary:hover { background: var(--accent); }
-  .btn-danger { background: rgba(244,71,71,.15); color: var(--red); border: 1px solid rgba(244,71,71,.3); }
-  .btn-danger:hover { background: rgba(244,71,71,.25); }
-  .btn-success { background: rgba(86,211,100,.15); color: var(--green); border: 1px solid rgba(86,211,100,.3); }
-  .btn-success:hover { background: rgba(86,211,100,.25); }
+  .btn-primary:hover { background: #1565c0; }
+  .btn-danger { background: rgba(239,83,80,.15); color: #ef9a9a; border: 1px solid rgba(239,83,80,.35); }
+  .btn-danger:hover { background: rgba(239,83,80,.25); }
+  .btn-success { background: rgba(102,187,106,.15); color: #a5d6a7; border: 1px solid rgba(102,187,106,.35); }
+  .btn-success:hover { background: rgba(102,187,106,.25); }
   .btn-ghost { background: var(--surface2); color: var(--txt2); border: 1px solid var(--border); }
-  .btn-ghost:hover { border-color: var(--accent2); color: var(--accent); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: rgba(100,181,246,.08); }
   .btn-full { width: 100%; }
-  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn:disabled { opacity: .38; cursor: not-allowed; }
   .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
   /* ─── Big Response Button ─────────────────────────────────────────────── */
@@ -190,7 +198,7 @@
     display: flex; align-items: center; gap: 8px;
     padding: 8px 10px; border-radius: var(--radius);
     background: var(--surface2); border: 1px solid var(--border);
-    margin-bottom: 8px; font-size: .75rem;
+    margin-bottom: 8px; font-size: .80rem; color: var(--txt2);
   }
   .status-dot {
     width: 8px; height: 8px; border-radius: 50%;
@@ -208,16 +216,16 @@
     display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 10px;
   }
   .freq-btn {
-    padding: 5px 2px; border: 1px solid var(--border);
+    padding: 6px 2px; border: 1px solid var(--border);
     border-radius: 4px; background: var(--surface2);
-    color: var(--txt2); font-family: inherit; font-size: .65rem;
-    cursor: pointer; text-align: center; transition: all .15s; font-weight: 600;
+    color: var(--txt2); font-family: inherit; font-size: .70rem;
+    cursor: pointer; text-align: center; transition: all .15s; font-weight: 700;
   }
-  .freq-btn:hover { border-color: var(--accent2); color: var(--accent); }
+  .freq-btn:hover { border-color: var(--accent); color: var(--accent); }
   .freq-btn.active { background: var(--accent2); color: #fff; border-color: var(--accent); }
-  .freq-btn.done-od { border-color: rgba(244,71,71,.6); }
-  .freq-btn.done-oi { border-color: rgba(79,195,247,.6); }
-  .freq-btn.done-both { border-color: var(--green); }
+  .freq-btn.done-od { border-color: rgba(239,83,80,.7); color: #ef9a9a; }
+  .freq-btn.done-oi { border-color: rgba(79,195,247,.7); color: #b3e5fc; }
+  .freq-btn.done-both { border-color: var(--green); color: #a5d6a7; }
 
   /* ─── Main Content Area ───────────────────────────────────────────────── */
   .content-area {
@@ -236,10 +244,10 @@
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
   }
-  .audiogram-title { font-size: .65rem; font-weight: 700; letter-spacing: .12em; color: var(--txt3); text-transform: uppercase; }
+  .audiogram-title { font-size: .75rem; font-weight: 800; letter-spacing: .10em; color: var(--txt2); text-transform: uppercase; }
   .legend { display: flex; gap: 14px; }
-  .legend-item { display: flex; align-items: center; gap: 5px; font-size: .72rem; color: var(--txt2); }
-  .legend-sym { font-weight: 900; font-size: .9rem; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: .80rem; color: var(--txt2); font-weight: 600; }
+  .legend-sym { font-weight: 900; font-size: 1rem; }
 
   #audiogramCanvas {
     background: var(--surface);
@@ -264,30 +272,30 @@
     background: var(--surface2); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 10px 14px;
   }
-  .result-card-title { font-size: .62rem; letter-spacing: .1em; color: var(--txt3); text-transform: uppercase; margin-bottom: 6px; }
-  .result-val { font-size: 1.25rem; font-weight: 900; font-family: 'Courier New', monospace; color: var(--accent); }
-  .result-sub { font-size: .72rem; color: var(--txt2); margin-top: 2px; }
+  .result-card-title { font-size: .68rem; font-weight: 800; letter-spacing: .08em; color: var(--txt2); text-transform: uppercase; margin-bottom: 6px; }
+  .result-val { font-size: 1.35rem; font-weight: 900; font-family: 'Courier New', monospace; color: var(--accent); }
+  .result-sub { font-size: .78rem; color: var(--txt2); margin-top: 2px; }
   .classification-badge {
-    display: inline-block; padding: 2px 8px; border-radius: 20px;
-    font-size: .68rem; font-weight: 700; letter-spacing: .06em;
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: .72rem; font-weight: 700; letter-spacing: .06em;
   }
-  .cls-normal    { background: rgba(86,211,100,.15); color: var(--green); border: 1px solid rgba(86,211,100,.3); }
-  .cls-leve      { background: rgba(88,166,255,.15); color: var(--accent); border: 1px solid rgba(88,166,255,.3); }
-  .cls-moderada  { background: rgba(227,179,65,.15); color: var(--yellow); border: 1px solid rgba(227,179,65,.3); }
-  .cls-severa    { background: rgba(255,140,66,.15); color: var(--orange); border: 1px solid rgba(255,140,66,.3); }
-  .cls-profunda  { background: rgba(244,71,71,.15); color: var(--red); border: 1px solid rgba(244,71,71,.3); }
+  .cls-normal    { background: rgba(102,187,106,.18); color: #a5d6a7; border: 1px solid rgba(102,187,106,.35); }
+  .cls-leve      { background: rgba(100,181,246,.18); color: #90caf9; border: 1px solid rgba(100,181,246,.35); }
+  .cls-moderada  { background: rgba(255,202,40,.18);  color: #ffe082; border: 1px solid rgba(255,202,40,.35); }
+  .cls-severa    { background: rgba(255,167,38,.18);  color: #ffcc80; border: 1px solid rgba(255,167,38,.35); }
+  .cls-profunda  { background: rgba(239,83,80,.18);   color: #ef9a9a; border: 1px solid rgba(239,83,80,.35); }
 
   /* ─── Threshold Table ────────────────────────────────────────────────── */
   .threshold-table {
-    width: 100%; border-collapse: collapse; font-size: .73rem; margin-top: 6px;
+    width: 100%; border-collapse: collapse; font-size: .80rem; margin-top: 6px;
   }
   .threshold-table th, .threshold-table td {
-    padding: 3px 5px; text-align: center; border: 1px solid var(--border);
+    padding: 5px 6px; text-align: center; border: 1px solid var(--border);
   }
-  .threshold-table th { color: var(--txt3); font-weight: 600; background: var(--surface); font-size: .65rem; }
+  .threshold-table th { color: var(--txt2); font-weight: 700; background: var(--surface); font-size: .72rem; }
   .threshold-table td { font-family: 'Courier New', monospace; }
-  .td-od { color: var(--red); font-weight: 700; }
-  .td-oi { color: var(--blue); font-weight: 700; }
+  .td-od { color: #ef9a9a; font-weight: 700; }
+  .td-oi { color: #b3e5fc; font-weight: 700; }
   .td-empty { color: var(--txt3); }
 
   /* ─── Scrollbar ───────────────────────────────────────────────────────── */
@@ -307,11 +315,11 @@
     border-radius: 10px; padding: 24px; width: 90%; max-width: 520px;
     max-height: 80vh; overflow-y: auto; box-shadow: var(--shadow);
   }
-  .modal h2 { font-size: 1rem; margin-bottom: 16px; color: var(--txt); }
+  .modal h2 { font-size: 1.05rem; margin-bottom: 16px; color: var(--txt); font-weight: 800; }
   .modal textarea {
     width: 100%; height: 200px; background: var(--surface2);
     border: 1px solid var(--border); border-radius: var(--radius);
-    color: var(--txt); font-family: 'Courier New', monospace; font-size: .72rem;
+    color: var(--txt); font-family: 'Courier New', monospace; font-size: .78rem;
     padding: 8px; outline: none; resize: vertical; margin-bottom: 12px;
   }
 
@@ -319,13 +327,13 @@
   .patient-list { max-height: 200px; overflow-y: auto; }
   .patient-item {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 7px 10px; border-radius: var(--radius);
-    cursor: pointer; font-size: .76rem; color: var(--txt2);
+    padding: 8px 10px; border-radius: var(--radius);
+    cursor: pointer; font-size: .82rem; color: var(--txt2);
     transition: background .15s; margin-bottom: 3px;
     border: 1px solid var(--border);
   }
   .patient-item:hover { background: var(--surface2); color: var(--txt); }
-  .patient-item-meta { font-size: .65rem; color: var(--txt3); }
+  .patient-item-meta { font-size: .70rem; color: var(--txt3); margin-top: 2px; }
   .del-btn {
     background: none; border: none; color: var(--txt3);
     cursor: pointer; font-size: .9rem; padding: 0 4px;
@@ -338,11 +346,14 @@
     display: flex; gap: 6px; align-items: center;
   }
   .mode-tag {
-    font-size: .62rem; padding: 2px 7px; border-radius: 20px; font-weight: 700;
-    letter-spacing: .05em; cursor: pointer; transition: all .2s;
+    font-size: .68rem; padding: 3px 9px; border-radius: 20px; font-weight: 800;
+    letter-spacing: .06em; cursor: pointer; transition: all .2s;
   }
-  .mode-manual { background: rgba(88,166,255,.15); color: var(--accent); border: 1px solid rgba(88,166,255,.3); }
-  .mode-auto   { background: rgba(86,211,100,.15); color: var(--green); border: 1px solid rgba(86,211,100,.3); }
+  .mode-manual { background: rgba(100,181,246,.18); color: #90caf9; border: 1px solid rgba(100,181,246,.35); }
+  .mode-auto   { background: rgba(102,187,106,.18); color: #a5d6a7; border: 1px solid rgba(102,187,106,.35); }
+
+  /* ─── Toggle label ────────────────────────────────────────────────────── */
+  .toggle-label { font-size: .78rem; color: var(--txt2); font-weight: 600; }
 
   /* ─── Waveform mini indicator ─────────────────────────────────────────── */
   #waveCanvas {
@@ -382,10 +393,93 @@
     height: 12px; width: 12px; left: 2px; top: 2px;
     background: var(--txt3); border-radius: 50%; transition: .2s;
   }
-  .toggle-switch input:checked + .toggle-slider { background: rgba(88,166,255,.2); border-color: var(--accent2); }
+  .toggle-switch input:checked + .toggle-slider { background: rgba(100,181,246,.2); border-color: var(--accent); }
   .toggle-switch input:checked + .toggle-slider::before { transform: translateX(14px); background: var(--accent); }
-  .toggle-label { font-size: .73rem; color: var(--txt2); }
+  .toggle-label { font-size: .78rem; color: var(--txt2); font-weight: 600; }
 
+  /* ─── Modal Ayuda — estilos específicos ─────────────────────────────── */
+  .modal-help { max-width: 680px; }
+  .help-tabs {
+    display: flex; gap: 0; border-bottom: 2px solid var(--border);
+    margin-bottom: 18px; overflow-x: auto;
+  }
+  .help-tab {
+    padding: 8px 16px; background: none; border: none;
+    font-family: inherit; font-size: .80rem; font-weight: 700;
+    color: var(--txt3); cursor: pointer; letter-spacing: .04em;
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    transition: all .2s; white-space: nowrap;
+  }
+  .help-tab:hover { color: var(--txt2); }
+  .help-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .help-pane { display: none; }
+  .help-pane.active { display: block; }
+  .help-section {
+    margin-bottom: 18px;
+  }
+  .help-section-title {
+    font-size: .78rem; font-weight: 800; letter-spacing: .10em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 8px; padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .help-section-title::before {
+    content: ''; display: inline-block;
+    width: 5px; height: 5px; background: var(--accent);
+    border-radius: 50%; flex-shrink: 0;
+  }
+  .help-p {
+    font-size: .82rem; color: var(--txt2); line-height: 1.65;
+    margin-bottom: 6px;
+  }
+  .help-step {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .help-step-num {
+    flex-shrink: 0; width: 22px; height: 22px;
+    background: var(--accent2); color: #fff;
+    border-radius: 50%; font-size: .72rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+  }
+  .help-step-text { font-size: .82rem; color: var(--txt2); line-height: 1.55; }
+  .help-step-text strong { color: var(--txt); font-weight: 700; }
+  .help-note {
+    background: rgba(255,202,40,.08); border-left: 3px solid var(--yellow);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 8px 12px; font-size: .78rem; color: var(--txt2);
+    margin-top: 10px; line-height: 1.55;
+  }
+  .help-note strong { color: var(--yellow); }
+  .help-badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .help-badge {
+    padding: 3px 10px; border-radius: 20px; font-size: .72rem; font-weight: 700;
+    border: 1px solid var(--border); color: var(--txt2); background: var(--surface2);
+  }
+  .help-table {
+    width: 100%; border-collapse: collapse; font-size: .78rem; margin-top: 6px;
+  }
+  .help-table th, .help-table td {
+    padding: 5px 8px; text-align: left;
+    border: 1px solid var(--border);
+  }
+  .help-table th { background: var(--surface2); color: var(--txt2); font-weight: 700; font-size: .72rem; }
+  .help-table td { color: var(--txt2); line-height: 1.45; }
+  .help-table td:first-child { color: var(--accent); font-weight: 700; white-space: nowrap; }
+  .flow-row {
+    display: flex; align-items: center; gap: 6px;
+    flex-wrap: wrap; margin: 10px 0;
+  }
+  .flow-node {
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 6px 12px;
+    font-size: .75rem; color: var(--txt2); font-weight: 700; text-align: center;
+  }
+  .flow-arrow {
+    color: var(--accent); font-size: 1rem; flex-shrink: 0;
+  }
   /* ─── Print Styles ────────────────────────────────────────────────────── */
   @media print {
     header, .sidebar, .btn-row, #btnResponse, .modal-overlay { display: none !important; }
@@ -415,6 +509,7 @@
     <button class="btn btn-ghost" onclick="App.exportJSON()">⬇ JSON</button>
     <button class="btn btn-ghost" onclick="App.exportCSV()">⬇ CSV</button>
     <button class="btn btn-ghost" onclick="window.print()">🖨 Imprimir</button>
+    <button class="btn btn-ghost" onclick="App.openHelp()" style="border-color:rgba(100,181,246,.4);color:var(--accent);">❓ Ayuda</button>
   </div>
 </header>
 
@@ -636,6 +731,201 @@
     <div style="margin-top:14px;display:flex;gap:8px;">
       <button class="btn btn-danger" onclick="App.clearAll()">🗑 Borrar todo</button>
       <button class="btn btn-ghost" onclick="App.closePatients()" style="margin-left:auto;">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MODAL AYUDA ════════════════════ -->
+<div class="modal-overlay" id="modalHelp">
+  <div class="modal modal-help">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h2 style="margin:0;">❓ Guía de Uso — AudioClin</h2>
+      <button class="btn btn-ghost" onclick="App.closeHelp()" style="padding:4px 10px;">✕</button>
+    </div>
+
+    <!-- Pestañas -->
+    <div class="help-tabs">
+      <button class="help-tab active" onclick="App.helpTab('profesional')">👨‍⚕️ Profesional</button>
+      <button class="help-tab" onclick="App.helpTab('paciente')">🧑 Paciente</button>
+      <button class="help-tab" onclick="App.helpTab('flujo')">🔄 Esquema</button>
+      <button class="help-tab" onclick="App.helpTab('modos')">⚙️ Modos</button>
+    </div>
+
+    <!-- ─── Pestaña Profesional ─── -->
+    <div class="help-pane active" id="hpane-profesional">
+      <div class="help-section">
+        <div class="help-section-title">Objetivo de la aplicación</div>
+        <p class="help-p">AudioClin es una herramienta educativa/investigadora para la realización de <strong>audiometría tonal liminar</strong> según la metodología Hughson-Westlake (ISO 8253-1). Permite determinar umbrales auditivos, calcular la pérdida auditiva media (PTA) y generar un audiograma estándar.</p>
+        <div class="help-note"><strong>⚠ Aviso:</strong> Esta aplicación <strong>NO es un dispositivo médico certificado</strong>. La precisión depende del hardware (auriculares, tarjeta de sonido). No sustituye a un audiómetro clínico calibrado. No use para diagnóstico definitivo.</div>
+      </div>
+      <div class="help-section">
+        <div class="help-section-title">Flujo de trabajo paso a paso</div>
+        <div class="help-step"><div class="help-step-num">1</div><div class="help-step-text"><strong>Datos del paciente:</strong> Rellene nombre, fecha de nacimiento, nº de historia y explorador. Pulse <em>Guardar</em> para persistir en LocalStorage.</div></div>
+        <div class="help-step"><div class="help-step-num">2</div><div class="help-step-text"><strong>Seleccione oído:</strong> Elija OD (oído derecho) u OI (izquierdo) con el selector de canal. Comience siempre por OD.</div></div>
+        <div class="help-step"><div class="help-step-num">3</div><div class="help-step-text"><strong>Seleccione frecuencia:</strong> Use la cuadrícula de frecuencias (125–8000 Hz). El orden recomendado es 1000 → 2000 → 4000 → 8000 → 500 → 250 → 125 Hz.</div></div>
+        <div class="help-step"><div class="help-step-num">4</div><div class="help-step-text"><strong>Ajuste la intensidad:</strong> Use el slider (-10 a 120 dB HL). Comience a 40 dB HL en frecuencias medias.</div></div>
+        <div class="help-step"><div class="help-step-num">5</div><div class="help-step-text"><strong>Emita el tono:</strong> Pulse <em>▶ Emitir tono</em>. El paciente pulsa el botón verde si lo escucha.</div></div>
+        <div class="help-step"><div class="help-step-num">6</div><div class="help-step-text"><strong>Ajuste H-W manual:</strong> Si responde → baje 10 dB; si no responde → suba 5 dB. Cuando confirme el mínimo al que responde 2 de 3 veces, pulse <em>✔ Registrar umbral</em>.</div></div>
+        <div class="help-step"><div class="help-step-num">7</div><div class="help-step-text"><strong>Repita</strong> para todas las frecuencias y ambos oídos. El audiograma se actualiza en tiempo real.</div></div>
+        <div class="help-step"><div class="help-step-num">8</div><div class="help-step-text"><strong>Exporte:</strong> Descargue JSON/CSV o imprima el informe completo con el botón <em>🖨 Imprimir</em>.</div></div>
+      </div>
+      <div class="help-section">
+        <div class="help-section-title">Interpretación de resultados (PTA)</div>
+        <table class="help-table">
+          <thead><tr><th>PTA (500, 1k, 2k Hz)</th><th>Clasificación</th><th>Implicación clínica</th></tr></thead>
+          <tbody>
+            <tr><td>≤ 20 dB</td><td>Normal</td><td>Audición dentro de límites normales</td></tr>
+            <tr><td>21–40 dB</td><td>Leve</td><td>Dificultad en voz baja o ruido</td></tr>
+            <tr><td>41–55 dB</td><td>Moderada</td><td>Dificultad en conversación normal</td></tr>
+            <tr><td>56–70 dB</td><td>Mod-Severa</td><td>Necesita voz elevada</td></tr>
+            <tr><td>71–90 dB</td><td>Severa</td><td>Solo percibe gritos o amplificación</td></tr>
+            <tr><td>&gt; 90 dB</td><td>Profunda</td><td>Muy limitada; considerar implante coclear</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="help-section">
+        <div class="help-section-title">Configuración relevante</div>
+        <p class="help-p"><strong>Duración del estímulo:</strong> 1000 ms por defecto (ISO recomendable: 1–2 s). Reducir puede aumentar falsas negativas.</p>
+        <p class="help-p"><strong>Enmascaramiento:</strong> Active el ruido contralateral cuando sospeche shadow-curve o diferencia interaural &gt;40 dB en BC. Ajuste el nivel con el slider de ruido.</p>
+        <p class="help-p"><strong>Test de Weber:</strong> Use el panel Weber para orientar la lateralización. La interpretación automática se basa en los umbrales ya registrados a 1 kHz.</p>
+      </div>
+    </div>
+
+    <!-- ─── Pestaña Paciente ─── -->
+    <div class="help-pane" id="hpane-paciente">
+      <div class="help-section">
+        <div class="help-section-title">Instrucciones para el paciente</div>
+        <div class="help-step"><div class="help-step-num">1</div><div class="help-step-text">Póngase los auriculares que le indique el examinador. El oído derecho suele ser el auricular de color rojo.</div></div>
+        <div class="help-step"><div class="help-step-num">2</div><div class="help-step-text">Durante la prueba escuchará tonos de diferentes tonos y volúmenes. Pueden ser muy débiles — preste atención.</div></div>
+        <div class="help-step"><div class="help-step-num">3</div><div class="help-step-text"><strong>Cada vez que escuche un tono, pulse inmediatamente el botón verde grande</strong> de la pantalla (o el botón de respuesta que le facilite el examinador).</div></div>
+        <div class="help-step"><div class="help-step-num">4</div><div class="help-step-text">Si no escucha nada, no pulse nada. Espere al siguiente tono.</div></div>
+        <div class="help-step"><div class="help-step-num">5</div><div class="help-step-text">Permanezca quieto y en silencio durante la prueba. No hable a menos que el examinador se lo indique.</div></div>
+        <div class="help-step"><div class="help-step-num">6</div><div class="help-step-text">La prueba dura aproximadamente 10–20 minutos por oído en modo manual, y puede ser más rápida en modo automático.</div></div>
+      </div>
+      <div class="help-section">
+        <div class="help-section-title">Qué esperar durante la prueba</div>
+        <p class="help-p">Escuchará tonos puros (pitidos) de diferentes alturas y volúmenes, alternando entre el oído derecho e izquierdo. Es completamente normal que algunos sean muy suaves — eso es parte de la prueba para encontrar el nivel mínimo al que usted puede oír.</p>
+        <p class="help-p">No es una prueba de inteligencia ni de atención. No hay respuestas "correctas o incorrectas". Solo pulse cuando realmente escuche algo.</p>
+      </div>
+      <div class="help-section">
+        <div class="help-section-title">Recomendaciones</div>
+        <div class="help-badge-row">
+          <span class="help-badge">🔇 Ambiente silencioso</span>
+          <span class="help-badge">😌 Relajado y descansado</span>
+          <span class="help-badge">🎧 Auriculares bien colocados</span>
+          <span class="help-badge">📵 Sin móvil cerca</span>
+          <span class="help-badge">💊 Informe de medicación</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Pestaña Esquema ─── -->
+    <div class="help-pane" id="hpane-flujo">
+      <div class="help-section">
+        <div class="help-section-title">Esquema de operación</div>
+        <div class="flow-row">
+          <div class="flow-node">🚀 Inicio</div><div class="flow-arrow">→</div>
+          <div class="flow-node">👤 Datos paciente</div><div class="flow-arrow">→</div>
+          <div class="flow-node">🎛️ Configuración</div><div class="flow-arrow">→</div>
+          <div class="flow-node">🔊 Emisión tono</div><div class="flow-arrow">→</div>
+          <div class="flow-node">👂 Respuesta</div><div class="flow-arrow">→</div>
+          <div class="flow-node">📊 Umbral</div><div class="flow-arrow">→</div>
+          <div class="flow-node">📈 Audiograma</div>
+        </div>
+      </div>
+      <div class="help-section">
+        <div class="help-section-title">Algoritmo Hughson-Westlake (ISO 8253-1)</div>
+        <div class="flow-row">
+          <div class="flow-node">Nivel inicial<br>40 dB HL</div><div class="flow-arrow">→</div>
+          <div class="flow-node">¿Escucha?</div>
+        </div>
+        <div style="margin:6px 0 6px 30px;">
+          <div class="flow-row">
+            <div class="flow-arrow">Sí →</div>
+            <div class="flow-node">Bajar 10 dB</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node">Repetir</div>
+          </div>
+          <div class="flow-row" style="margin-top:4px;">
+            <div class="flow-arrow">No →</div>
+            <div class="flow-node">Subir 5 dB</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node">Repetir</div>
+          </div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-node">≥ 2 respuestas<br>al mismo nivel</div><div class="flow-arrow">→</div>
+          <div class="flow-node" style="border-color:var(--green);color:#a5d6a7;">✔ Umbral<br>registrado</div>
+        </div>
+        <p class="help-p" style="margin-top:10px;">El modo automático aplica este algoritmo con intervalos inter-estímulo aleatorios (1.5–3 s) y una ventana de respuesta de 1.5 s post-estímulo, conforme a la práctica clínica estándar.</p>
+      </div>
+      <div class="help-section">
+        <div class="help-section-title">Secuencia recomendada de frecuencias</div>
+        <div class="flow-row">
+          <div class="flow-node">1000 Hz</div><div class="flow-arrow">→</div>
+          <div class="flow-node">2000 Hz</div><div class="flow-arrow">→</div>
+          <div class="flow-node">4000 Hz</div><div class="flow-arrow">→</div>
+          <div class="flow-node">8000 Hz</div><div class="flow-arrow">→</div>
+          <div class="flow-node">500 Hz</div><div class="flow-arrow">→</div>
+          <div class="flow-node">250 Hz</div><div class="flow-arrow">→</div>
+          <div class="flow-node">125 Hz</div>
+        </div>
+        <p class="help-p" style="margin-top:8px;">El modo automático sigue el orden ascendente de la cuadrícula (125 → 8000 Hz) por simplicidad de implementación.</p>
+      </div>
+    </div>
+
+    <!-- ─── Pestaña Modos ─── -->
+    <div class="help-pane" id="hpane-modos">
+      <div class="help-section">
+        <div class="help-section-title">Modo MANUAL</div>
+        <p class="help-p">El profesional controla completamente cada paso: selecciona frecuencia, ajusta intensidad (+5/−10 dB), emite el tono y registra el umbral manualmente cuando lo considera confirmado.</p>
+        <p class="help-p"><strong>Cuándo usarlo:</strong> Exploraciones de precisión, pacientes con dificultades de atención, verificación de umbrales dudosos, pruebas pediátricas adaptadas.</p>
+        <table class="help-table">
+          <thead><tr><th>Acción</th><th>Control</th></tr></thead>
+          <tbody>
+            <tr><td>Emitir tono</td><td>Botón ▶ Emitir tono</td></tr>
+            <tr><td>Detener tono</td><td>Botón ■ Detener</td></tr>
+            <tr><td>Subir 5 dB</td><td>Botón +5 dB o slider</td></tr>
+            <tr><td>Bajar 10 dB</td><td>Botón −10 dB o slider</td></tr>
+            <tr><td>Registrar umbral</td><td>✔ Registrar umbral</td></tr>
+            <tr><td>Borrar frecuencia</td><td>✖ Borrar frecuencia</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="help-section">
+        <div class="help-section-title">Modo AUTO (Hughson-Westlake)</div>
+        <p class="help-p">La aplicación conduce automáticamente el protocolo H-W: emite tonos, espera la respuesta del paciente, ajusta la intensidad y registra umbrales. Avanza por todas las frecuencias de ambos oídos de forma autónoma.</p>
+        <p class="help-p"><strong>Cuándo usarlo:</strong> Exploraciones de cribado rápido, demostración del protocolo, cuando se dispone de un auxiliar que observa al paciente.</p>
+        <div class="help-note"><strong>Importante en modo AUTO:</strong> El paciente debe tener acceso al botón de respuesta (pantalla táctil o ratón). El profesional puede supervisar el proceso sin intervenir. Pulse el tag <em>AUTO</em> para activarlo y vuelva a pulsarlo para interrumpir en cualquier momento.</div>
+        <table class="help-table">
+          <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td>ISI (intervalo inter-estímulo)</td><td>1.5–3 s (aleatorio)</td></tr>
+            <tr><td>Ventana de respuesta</td><td>Estímulo + 1.5 s post-tono</td></tr>
+            <tr><td>Criterio de umbral</td><td>≥ 2 respuestas al mismo nivel (ascendente)</td></tr>
+            <tr><td>Límite de seguridad</td><td>110 dB HL → marca NR y continúa</td></tr>
+            <tr><td>Orden de frecuencias</td><td>125 → 8000 Hz, OD primero</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="help-section">
+        <div class="help-section-title">Funciones complementarias</div>
+        <table class="help-table">
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td>Enmascaramiento</td><td>Ruido blanco contralateral para evitar shadow-curve. Active con el toggle y ajuste el nivel.</td></tr>
+            <tr><td>Test de Weber</td><td>Tono binaural 1 kHz + interpretación basada en umbrales. Orientativo, no diagnóstico.</td></tr>
+            <tr><td>Exportar JSON</td><td>Datos completos del paciente y umbrales en formato máquina.</td></tr>
+            <tr><td>Exportar CSV</td><td>Tabla de umbrales lista para importar en Excel/SPSS.</td></tr>
+            <tr><td>Imprimir</td><td>Informe clínico imprimible con audiograma y resultados.</td></tr>
+            <tr><td>Historial</td><td>Gestión multi-paciente persistida en LocalStorage del navegador.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:flex-end;">
+      <button class="btn btn-primary" onclick="App.closeHelp()">Entendido — Cerrar</button>
     </div>
   </div>
 </div>
@@ -1490,6 +1780,23 @@ const App = {
   toggleMode:       () => ViewModel.toggleMode(),
   weberTest:        () => ViewModel.weberTest(),
 
+  openHelp() {
+    document.getElementById('modalHelp').classList.add('open');
+  },
+
+  closeHelp() {
+    document.getElementById('modalHelp').classList.remove('open');
+  },
+
+  helpTab(name) {
+    document.querySelectorAll('.help-tab').forEach((t, i) => {
+      const panes = ['profesional','paciente','flujo','modos'];
+      const active = panes[i] === name;
+      t.classList.toggle('active', active);
+      document.getElementById(`hpane-${panes[i]}`).classList.toggle('active', active);
+    });
+  },
+
   newSession() {
     if (!confirm('¿Iniciar nueva sesión? Los datos actuales se perderán si no los guarda.')) return;
 
@@ -1659,6 +1966,7 @@ const App = {
 document.addEventListener('DOMContentLoaded', () => App.init());
 window.addEventListener('click', e => {
   if (e.target === document.getElementById('modalPatients')) App.closePatients();
+  if (e.target === document.getElementById('modalHelp'))    App.closeHelp();
 });
 </script>
 </body>
